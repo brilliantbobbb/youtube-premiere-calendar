@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Premiere Calendar | YouTube公開予定</title>
+<title>マリメSASUKEカレンダー</title>
 <style>
 :root{--bg:#f5f6fa;--panel:#fff;--ink:#202331;--muted:#73798b;--line:#e8eaf0;--accent:#6757e8;--accent2:#eeeaff;--red:#e34e62;--green:#16866b;--shadow:0 12px 34px rgba(32,35,49,.07)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -16,11 +16,11 @@ form{display:grid;grid-template-columns:1.4fr 1.2fr 1fr 1fr auto;gap:10px;align-
 </style>
 </head>
 <body>
-<header><div class="top"><div class="brand">PREMIERE CALENDAR</div><div class="cloudbar"><span class="connection" id="connection">ローカルモード</span><button class="soft" id="shareBtn">共有リンクをコピー</button><button class="soft" id="settingsBtn">共有設定</button></div></div><div class="hero"><div><h1>プレミア公開を、見逃さない。</h1><p>気になる動画の公開予定をまとめて管理。</p></div><div class="clock" id="today"></div></div></header>
+<header><div class="top"><div class="brand">マリメSASUKEカレンダー</div><div class="cloudbar"><span class="connection" id="connection">ローカルモード</span><button class="soft" id="shareBtn">共有リンクをコピー</button><button class="soft" id="settingsBtn">共有設定</button></div></div><div class="hero"><div><h1>マリメSASUKEカレンダー</h1><p>マリメSASUKEの公開予定をみんなで管理。</p></div><div class="clock" id="today"></div></div></header>
 <main>
 <section class="panel setup" id="setupPanel"><div class="panelhead"><h2>Googleスプレッドシート共有設定</h2><span class="hint">初回のみ設定</span></div><p>Google Apps Scriptをウェブアプリとして公開し、そのURLを入力してください。以後、このURLを設定した全員で同じ予定を閲覧・追加できます。利用者はGoogleアカウント不要です。</p><label class="field">Apps Script ウェブアプリURL<input id="scriptUrl" placeholder="https://script.google.com/macros/s/.../exec"></label><div class="tools"><button class="primary" id="connectBtn">共有モードに接続</button><button class="plain" id="setupHelpBtn">設定手順を表示</button></div><div id="setupHelp" hidden><p><b>設定手順</b><br>1. Googleスプレッドシートを新規作成します。<br>2. 拡張機能 → Apps Scriptを開きます。<br>3. 同梱の Code.gs の内容を貼り付けて保存します。<br>4. デプロイ → 新しいデプロイ → 種類「ウェブアプリ」を選びます。<br>5. 次のように設定します。</p><ul><li>次のユーザーとして実行：自分</li><li>アクセスできるユーザー：全員</li></ul><p>デプロイ後に表示されるウェブアプリURLを上の欄に貼り付けてください。Googleの確認画面が表示された場合は、自分のスクリプトであることを確認して許可してください。</p><p><b>注意：</b>この設定では、インターネット上の誰でも投稿できます。スパムや不適切な投稿が入る可能性があります。シートを一般公開する必要はありません。Apps ScriptのURLだけをサイト設定に登録します。</p></div></section><section class="stats"><div class="stat"><span>登録した動画</span><strong id="total">0</strong></div><div class="stat"><span>これから公開</span><strong id="upcoming">0</strong></div><div class="stat"><span>今日公開</span><strong id="todayCount">0</strong></div></section>
 <section class="panel"><div class="panelhead"><h2>＋ 公開予定を追加</h2><span class="hint">日時はお使いの端末の現地時間で登録されます</span></div>
-<form id="addForm"><div class="field"><label for="videoTitle">動画タイトル</label><input id="videoTitle" placeholder="例：新作動画 プレミア公開" required maxlength="120"></div><div class="field"><label for="videoUrl">YouTube URL</label><input id="videoUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." required></div><div class="field"><label for="premiereDate">公開日</label><input id="premiereDate" type="date" required></div><div class="field"><label for="premiereTime">公開時刻</label><input id="premiereTime" type="time" value="20:00" required></div><button class="primary" type="submit">追加する</button></form></section>
+<form id="addForm"><div class="field"><label for="videoTitle">動画タイトル</label><input id="videoTitle" placeholder="例：新作動画 プレミア公開" required maxlength="120"></div><div class="field"><label for="videoUrl">YouTube URL</label><input id="videoUrl" type="url" placeholder="任意：YouTube URL（なくても登録できます）"></div><div class="field"><label for="premiereDate">公開日</label><input id="premiereDate" type="date" required></div><div class="field"><label for="premiereTime">公開時刻</label><input id="premiereTime" type="time" value="20:00" required></div><button class="primary" type="submit">追加する</button></form></section>
 <div class="filters"><div class="tabs"><button class="tab active" data-filter="all">すべて</button><button class="tab" data-filter="upcoming">公開前</button><button class="tab" data-filter="today">今日</button><button class="tab" data-filter="past">公開済み</button></div><input class="search" id="search" placeholder="タイトル・URLで検索"></div>
 <section class="list" id="list"></section>
 <div class="tools" style="justify-content:flex-end;margin-top:15px"><button class="soft" id="exportBtn">データを書き出す</button><button class="plain" id="importBtn">データを読み込む</button><input type="file" id="importFile" accept="application/json" hidden></div>
@@ -42,9 +42,9 @@ function countdown(x){let diff=parseDate(x)-now();if(diff<=0)return '公開予�
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2600)}
 function render(){let n=now(),todayKey=`${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}`;let up=items.filter(x=>status(x)==='upcoming');$('total').textContent=items.length;$('upcoming').textContent=up.length;$('todayCount').textContent=up.filter(x=>x.date===todayKey).length;$('today').textContent=`${n.getFullYear()}年${n.getMonth()+1}月${n.getDate()}日（${'日月火水木金土'[n.getDay()]}）`;
-let q=$('search').value.trim().toLowerCase();let arr=items.filter(x=>{let st=status(x);return (filter==='all'||(filter==='upcoming'&&st==='upcoming')||(filter==='past'&&st==='past')||(filter==='today'&&x.date===todayKey&&st==='upcoming'))&&(!q||(x.title+' '+x.url).toLowerCase().includes(q))}).sort((a,b)=>parseDate(a)-parseDate(b));
+let q=$('search').value.trim().toLowerCase();let arr=items.filter(x=>{let st=status(x);return (filter==='all'||(filter==='upcoming'&&st==='upcoming')||(filter==='past'&&st==='past')||(filter==='today'&&x.date===todayKey&&st==='upcoming'))&&(!q||(x.title+' '+(x.url||'')).toLowerCase().includes(q))}).sort((a,b)=>parseDate(a)-parseDate(b));
 if(!arr.length){$('list').innerHTML=`<div class="empty"><b>${items.length?'該当する動画がありません':'まだ動画が登録されていません'}</b>${items.length?'検索条件や表示タブを変更してください。':'上のフォームからYouTube動画と公開日時を追加してください。'}</div>`;return}
-$('list').innerHTML=arr.map(x=>{let st=status(x),id=videoId(x.url),thumb=id?`https://img.youtube.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`:'';let badge=st==='past'?'<span class="pill done">公開予定時刻経過</span>':x.date===todayKey?'<span class="pill live">本日公開</span>':'<span class="pill soon">公開前</span>';return `<article class="video"><img class="thumb" src="${thumb}" alt="" onerror="this.style.visibility='hidden'"/><div class="info"><div class="title">${escapeHtml(x.title)}</div><div class="meta"><span>📅 ${escapeHtml(x.date.replaceAll('-','/'))}</span><span>🕒 ${escapeHtml(x.time)}</span>${badge}</div><div class="count">${countdown(x)}</div></div><div class="actions"><button class="soft" onclick="openVideo('${String(x.id).replace(/'/g,'')}')">動画を開く ↗</button></div></article>`}).join('')}
+$('list').innerHTML=arr.map(x=>{let st=status(x),id=videoId(x.url),thumb=id?`https://img.youtube.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`:'';let badge=st==='past'?'<span class="pill done">公開予定時刻経過</span>':x.date===todayKey?'<span class="pill live">本日公開</span>':'<span class="pill soon">公開前</span>';return `<article class="video">${thumb?`<img class="thumb" src="${thumb}" alt="" onerror="this.style.visibility='hidden'"/>`:'<div class="thumb" aria-hidden="true"></div>'}<div class="info"><div class="title">${escapeHtml(x.title)}</div><div class="meta"><span>📅 ${escapeHtml(x.date.replaceAll('-','/'))}</span><span>🕒 ${escapeHtml(x.time)}</span>${badge}${x.url?'':'<span class="pill">動画URL未登録</span>'}</div><div class="count">${countdown(x)}</div></div><div class="actions">${x.url?`<button class="soft" onclick="openVideo('${String(x.id).replace(/'/g,'')}')">動画を開く ↗</button>`:''}<button class="plain" onclick="editItem('${String(x.id).replace(/'/g,'')}')">編集</button></div></article>`}).join('')}
 let jsonpSequence=0;
 function jsonp(url){
   return new Promise((resolve,reject)=>{
@@ -75,14 +75,14 @@ function jsonp(url){
 }
 async function loadShared(silent=false){if(!scriptUrl)return;try{let data=await jsonp(scriptUrl);if(!data||data.ok!==true||!Array.isArray(data.items))throw new Error(data?.error||'データ形式が正しくありません');items=data.items.map(x=>({id:String(x.id),title:String(x.title||''),url:String(x.url||''),date:String(x.date||''),time:String(x.time||'')}));render();if(!silent)toast('共有予定を更新しました')}catch(e){if(!silent)toast('共有データを取得できません：'+e.message)}}
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-async function submitShared(item){
+async function submitShared(item,action='add'){
   if(!scriptUrl)throw new Error('共有先URLが設定されていません');
   const frame=document.createElement('iframe');
   frame.name='premiere_post_'+item.id.replace(/[^a-zA-Z0-9_-]/g,'');
   frame.style.display='none';
   const form=document.createElement('form');
   form.method='POST';form.action=scriptUrl;form.target=frame.name;form.style.display='none';
-  for(const [k,v] of Object.entries({...item,action:'add'})){
+  for(const [k,v] of Object.entries({...item,action})){
     const input=document.createElement('input');input.type='hidden';input.name=k;input.value=String(v);form.appendChild(input);
   }
   document.body.appendChild(frame);document.body.appendChild(form);
@@ -96,7 +96,7 @@ async function submitShared(item){
       const data=await jsonp(scriptUrl);
       if(!data||data.ok!==true||!Array.isArray(data.items))throw new Error(data?.error||'保存確認時の応答形式が正しくありません');
       const saved=data.items.find(x=>String(x.id)===String(item.id));
-      if(saved){
+      if(saved && (action==='add' || (String(saved.title)===String(item.title) && String(saved.date)===String(item.date) && String(saved.time)===String(item.time) && String(saved.url||'')===String(item.url||'')))){
         items=data.items.map(x=>({id:String(x.id),title:String(x.title||''),url:String(x.url||''),date:String(x.date||''),time:String(x.time||'')}));
         render();return saved;
       }
@@ -108,7 +108,7 @@ $('addForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const submitButton=e.target.querySelector('button[type="submit"]');
   const url=$('videoUrl').value.trim();
-  if(!validYoutube(url)){toast('YouTubeの動画URLを入力してください');return;}
+  if(url&&!validYoutube(url)){toast('YouTubeのURL形式を確認してください');return;}
   const item={id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(16).slice(2)),title:$('videoTitle').value.trim(),url,date:$('premiereDate').value,time:$('premiereTime').value};
   if(!item.title||!item.date||!item.time){toast('タイトルと公開日時を入力してください');return;}
   if(cloud){
@@ -118,11 +118,12 @@ $('addForm').addEventListener('submit',async e=>{
     finally{submitButton.disabled=false;submitButton.textContent='追加する';}
   }else{items.push(item);save();e.target.reset();$('premiereTime').value='20:00';render();toast('公開予定を追加しました（この端末のみ）');}
 });
+window.editItem=async id=>{const old=items.find(v=>String(v.id)===String(id));if(!old)return;const title=prompt('動画タイトル',old.title);if(title===null)return;const url=prompt('YouTube URL（空欄でも可）',old.url||'');if(url===null)return;const date=prompt('公開日（YYYY-MM-DD）',old.date);if(date===null)return;const time=prompt('公開時刻（HH:MM）',old.time);if(time===null)return;const item={...old,title:title.trim(),url:url.trim(),date:date.trim(),time:time.trim()};if(!item.title||item.title.length>120||!/^\d{4}-\d{2}-\d{2}$/.test(item.date)||!/^\d{2}:\d{2}$/.test(item.time)||(item.url&&!validYoutube(item.url))){toast('入力内容を確認してください');return;}try{if(cloud){await submitShared(item,'edit');toast('予定を編集しました。全員に共有されています');}else{items=items.map(x=>String(x.id)===String(id)?item:x);save();render();toast('予定を編集しました');}}catch(err){toast('編集できませんでした：'+err.message)}};
 window.openVideo=id=>{let x=items.find(v=>String(v.id)===String(id));if(x)window.open(x.url,'_blank','noopener')};
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');filter=b.dataset.filter;render()}));$('search').addEventListener('input',render);
 $('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify(items,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='premiere-calendar.json';a.click();URL.revokeObjectURL(a.href);toast('バックアップを書き出しました')};
-$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!Array.isArray(data)||!data.every(x=>x.title&&x.url&&x.date&&x.time))throw Error();if(cloud){toast('共有モードでは一括読み込みはできません')}else if(confirm('現在の登録内容を読み込んだデータで置き換えますか？')){items=data;save();render();toast('読み込みました')}}catch(err){toast('正しいバックアップファイルではありません')}e.target.value=''};
-function showState(on,msg){cloud=on;$('connection').textContent=msg;$('footNote').innerHTML=on?'共有モード：Googleスプレッドシートの予定を全員で共有しています。<br>誰でも予定を追加できます。編集・削除機能はありません。':'ローカルモード：登録データはこのブラウザ内だけに保存されます。共有するにはApps ScriptのURLを設定してください。';render()}
+$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!Array.isArray(data)||!data.every(x=>x.title&&x.date&&x.time))throw Error();if(cloud){toast('共有モードでは一括読み込みはできません')}else if(confirm('現在の登録内容を読み込んだデータで置き換えますか？')){items=data;save();render();toast('読み込みました')}}catch(err){toast('正しいバックアップファイルではありません')}e.target.value=''};
+function showState(on,msg){cloud=on;$('connection').textContent=msg;$('footNote').innerHTML=on?'共有モード：Googleスプレッドシートの予定を全員で共有しています。<br>誰でも予定を追加・編集できます。':'ローカルモード：登録データはこのブラウザ内だけに保存されます。共有するにはApps ScriptのURLを設定してください。';render()}
 async function connect(url){url=String(url||'').trim();url=url.replace(/[?&]callback=[^&]*/,'').replace(/[?&]_=[^&]*/,'').replace(/[?&]$/,'');if(!/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec$/.test(url))throw new Error('Apps ScriptのウェブアプリURL（/execまで）を入力してください');let data=await jsonp(url);if(!data||data.ok!==true||!Array.isArray(data.items))throw new Error(data?.error||'応答形式が不正です。Code.gsのdoGetが {ok:true, items:[...]} を返しているか確認してください');scriptUrl=url;items=data.items.map(x=>({id:String(x.id),title:String(x.title||''),url:String(x.url||''),date:String(x.date||''),time:String(x.time||'')}));render();localStorage.setItem(CFG,JSON.stringify({url}));showState(true,'● Google Sheets共有モード');if(refreshTimer)clearInterval(refreshTimer);refreshTimer=setInterval(()=>loadShared(true),30000);$('setupPanel').classList.remove('open')}
 $('settingsBtn').onclick=()=>{$('setupPanel').classList.toggle('open');let c={};try{c=JSON.parse(localStorage.getItem(CFG)||'{}')}catch(e){}$('scriptUrl').value=c.url||DEFAULT_SCRIPT_URL};$('connectBtn').onclick=async()=>{try{await connect($('scriptUrl').value.trim());toast('Googleスプレッドシートに接続しました')}catch(e){toast('接続できません：'+e.message)}};$('setupHelpBtn').onclick=()=>{$('setupHelp').hidden=!$('setupHelp').hidden};$('shareBtn').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);toast('このページのURLをコピーしました')}catch(e){prompt('このURLを共有してください',location.href)}};
 (async()=>{try{let c=JSON.parse(localStorage.getItem(CFG)||'null');await connect(DEFAULT_SCRIPT_URL||c?.url||'')}catch(e){showState(false,'ローカルモード（未接続）');toast('共有データに接続できません。共有設定からURLを確認してください')}})();render();setInterval(render,1000);
